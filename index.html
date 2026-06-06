@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>StatViz | Modern Statistics Dashboard</title>
+  <!-- Google Fonts & simple CSS reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f1f5f9 0%, #e6edf4 100%);
+      font-family: 'Inter', sans-serif;
+      padding: 2rem 1.5rem;
+      color: #0f172a;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header & card style */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(0px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    h1 {
+      font-weight: 700;
+      font-size: 1.9rem;
+      background: linear-gradient(135deg, #1e293b, #2d3a4e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .subhead {
+      color: #475569;
+      font-weight: 400;
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* input section */
+    .input-area {
+      padding: 1.8rem 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+
+    .input-field {
+      flex: 3;
+      min-width: 220px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #334155;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      font-family: 'Inter', monospace;
+      font-size: 1rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 1.5rem;
+      background: white;
+      transition: 0.2s;
+      resize: vertical;
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    button {
+      background: #1e293b;
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    button:hover {
+      background: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 1.2rem 0.8rem;
+      border-radius: 1.5rem;
+      text-align: center;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+      border: 1px solid #eef2ff;
+      transition: all 0.2s;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #5b6e8c;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.4rem;
+      word-break: break-word;
+      line-height: 1.2;
+    }
+
+    /* chart row */
+    .charts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-top: 0.5rem;
+    }
+
+    .chart-panel {
+      flex: 1;
+      min-width: 280px;
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.2rem 1rem 1rem 1rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+    }
+
+    .chart-title {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      padding-left: 0.5rem;
+      border-left: 4px solid #3b82f6;
+      color: #1e293b;
+    }
+
+    canvas {
+      max-height: 280px;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    .boxplot-canvas {
+      background: #fefefe;
+      border-radius: 1rem;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      background: #fee2e2;
+      padding: 0.8rem 1.2rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #5b6e8c;
+      margin-top: 2rem;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 1.5rem;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 1rem;
+      }
+      .stat-value {
+        font-size: 1.4rem;
+      }
+      .input-area {
+        padding: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div style="margin-bottom: 1.5rem;">
+    <h1>📊 StatViz · Intelligent Statistics</h1>
+    <div class="subhead">Explore mean, median, mode, std deviation, range & interactive visualizations</div>
+  </div>
+
+  <!-- input card -->
+  <div class="glass-card input-area">
+    <div class="input-group">
+      <div class="input-field">
+        <label>✏️ Numerical data (comma separated)</label>
+        <textarea id="dataInput" rows="2" placeholder="Example: 12.5, 18, 23, 29, 31, 42, 55, 23, 18, 37, 42, 42">12.5, 18, 23, 29, 31, 42, 55, 23, 18, 37, 42, 42</textarea>
+      </div>
+      <button id="analyzeBtn">✨ Analyze & Visualize</button>
+    </div>
+    <div id="errorMessage" style="min-height: 52px;"></div>
+  </div>
+
+  <!-- stats cards -->
+  <div class="stats-grid" id="statsContainer">
+    <div class="stat-card"><div class="stat-label">MEAN</div><div class="stat-value" id="meanVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">MEDIAN</div><div class="stat-value" id="medianVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">MODE</div><div class="stat-value" id="modeVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">STD DEVIATION</div><div class="stat-value" id="stdVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">MINIMUM</div><div class="stat-value" id="minVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">MAXIMUM</div><div class="stat-value" id="maxVal">—</div></div>
+    <div class="stat-card"><div class="stat-label">RANGE</div><div class="stat-value" id="rangeVal">—</div></div>
+  </div>
+
+  <!-- charts: histogram + boxplot -->
+  <div class="charts-row">
+    <div class="chart-panel">
+      <div class="chart-title">📈 Histogram (Frequency Distribution)</div>
+      <canvas id="histogramCanvas" width="500" height="280" style="width:100%; height:auto; max-width:100%;"></canvas>
+    </div>
+    <div class="chart-panel">
+      <div class="chart-title">📦 Boxplot · Five-number summary</div>
+      <canvas id="boxplotCanvas" width="500" height="160" style="width:100%; height:auto; background:#ffffff; border-radius: 1rem;"></canvas>
+      <div style="font-size: 0.7rem; text-align: center; margin-top: 12px; color:#4b5563;">min &nbsp;|&nbsp; Q1 &nbsp;|&nbsp; median &nbsp;|&nbsp; Q3 &nbsp;|&nbsp; max</div>
+    </div>
+  </div>
+  <footer>⚡ Real-time statistics · valid numbers only · supports decimals</footer>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const textarea = document.getElementById('dataInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const errorDiv = document.getElementById('errorMessage');
+
+    // stats spans
+    const meanSpan = document.getElementById('meanVal');
+    const medianSpan = document.getElementById('medianVal');
+    const modeSpan = document.getElementById('modeVal');
+    const stdSpan = document.getElementById('stdVal');
+    const minSpan = document.getElementById('minVal');
+    const maxSpan = document.getElementById('maxVal');
+    const rangeSpan = document.getElementById('rangeVal');
+
+    // canvases
+    const histCanvas = document.getElementById('histogramCanvas');
+    const boxCanvas = document.getElementById('boxplotCanvas');
+    let histCtx = histCanvas.getContext('2d');
+    let boxCtx = boxCanvas.getContext('2d');
+
+    // set canvas dimensions for crisp rendering
+    function setCanvasDimensions() {
+      const containerHist = histCanvas.parentElement;
+      const w = Math.min(containerHist.clientWidth - 20, 550);
+      histCanvas.width = w;
+      histCanvas.height = 280;
+      histCanvas.style.width = `${w}px`;
+      
+      const boxContainer = boxCanvas.parentElement;
+      const bw = Math.min(boxContainer.clientWidth - 20, 550);
+      boxCanvas.width = bw;
+      boxCanvas.height = 160;
+      boxCanvas.style.width = `${bw}px`;
+    }
+    window.addEventListener('resize', () => {
+      if (window.currentData && window.currentData.length) drawAllCharts(window.currentData);
+      else setCanvasDimensions();
+    });
+
+    // ---------- math helpers -------------
+    function parseData(inputStr) {
+      let raw = inputStr.split(',').map(item => item.trim()).filter(item => item !== "");
+      let numbers = [];
+      for (let item of raw) {
+        let num = parseFloat(item);
+        if (isNaN(num)) {
+          throw new Error(`Invalid number: "${item}" — only numeric values allowed.`);
+        }
+        numbers.push(num);
+      }
+      if (numbers.length === 0) throw new Error("No valid numbers found.");
+      return numbers;
+    }
+
+    function mean(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((a,b) => a + b, 0) / arr.length;
+    }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a,b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      if (sorted.length % 2 === 0) return (sorted[mid-1] + sorted[mid]) / 2;
+      else return sorted[mid];
+    }
+
+    function mode(arr) {
+      if (!arr.length) return "—";
+      const freq = new Map();
+      for (let val of arr) freq.set(val, (freq.get(val) || 0) + 1);
+      let maxFreq = 0;
+      let modes = [];
+      for (let [val, count] of freq.entries()) {
+        if (count > maxFreq) {
+          maxFreq = count;
+          modes = [val];
+        } else if (count === maxFreq && maxFreq > 0) {
+          modes.push(val);
+        }
+      }
+      if (maxFreq === 1 || modes.length === arr.length) return "No unique mode";
+      return modes.map(v => Number.isInteger(v) ? v : v.toFixed(4)).join(', ');
+    }
+
+    function stdDeviation(arr) {
+      if (arr.length < 2) return 0;
+      const mu = mean(arr);
+      const squaredDiffs = arr.map(v => Math.pow(v - mu, 2));
+      const variance = squaredDiffs.reduce((a,b) => a + b, 0) / (arr.length);
+      return Math.sqrt(variance);
+    }
+
+    function quartiles(arr) {
+      const sorted = [...arr].sort((a,b) => a - b);
+      const n = sorted.length;
+      const q2 = median(sorted);
+      let lowerHalf, upperHalf;
+      if (n % 2 === 0) {
+        lowerHalf = sorted.slice(0, n/2);
+        upperHalf = sorted.slice(n/2);
+      } else {
+        lowerHalf = sorted.slice(0, Math.floor(n/2));
+        upperHalf = sorted.slice(Math.floor(n/2) + 1);
+      }
+      const q1 = median(lowerHalf);
+      const q3 = median(upperHalf);
+      return { q1, q2, q3, min: sorted[0], max: sorted[n-1] };
+    }
+
+    // ----- histogram generation (frequency bins) -----
+    function computeHistogram(data, binsCount = 8) {
+      if (data.length === 0) return { bins: [], frequencies: [], binEdges: [] };
+      const minVal = Math.min(...data);
+      const maxVal = Math.max(...data);
+      if (minVal === maxVal) {
+        return { bins: [minVal], frequencies: [data.length], binEdges: [minVal, minVal] };
+      }
+      const binWidth = (maxVal - minVal) / binsCount;
+      let bins = Array(binsCount).fill(0);
+      let binEdges = [];
+      for (let i = 0; i <= binsCount; i++) {
+        binEdges.push(minVal + i * binWidth);
+      }
+      for (let val of data) {
+        let idx = Math.floor((val - minVal) / binWidth);
+        if (idx === binsCount) idx = binsCount - 1;
+        if (idx >= 0 && idx < binsCount) bins[idx]++;
+      }
+      const binLabels = binEdges.slice(0, -1).map((edge, i) => edge.toFixed(2) + " – " + binEdges[i+1].toFixed(2));
+      return { bins: binLabels, frequencies: bins, binEdges };
+    }
+
+    // draw histogram
+    function drawHistogram(data) {
+      if (!histCtx) return;
+      if (!data || data.length === 0) {
+        clearCanvas(histCtx, histCanvas.width, histCanvas.height, "#f8fafc");
+        histCtx.fillStyle = "#64748b";
+        histCtx.font = "12px 'Inter'";
+        histCtx.fillText("No data available", histCanvas.width/2 - 50, histCanvas.height/2);
+        return;
+      }
+      const histData = computeHistogram(data, 7);
+      const freqs = histData.frequencies;
+      const labels = histData.bins;
+      if (freqs.length === 0) return;
+      const maxFreq = Math.max(...freqs, 1);
+      const width = histCanvas.width;
+      const height = histCanvas.height;
+      clearCanvas(histCtx, width, height, "#ffffff");
+      const margin = { top: 25, right: 15, bottom: 45, left: 42 };
+      const chartWidth = width - margin.left - margin.right;
+      const chartHeight = height - margin.top - margin.bottom;
+      const barWidth = chartWidth / freqs.length * 0.8;
+      const barSpacing = (chartWidth / freqs.length) * 0.2;
+      
+      // draw axes
+      histCtx.save();
+      histCtx.strokeStyle = "#94a3b8";
+      histCtx.fillStyle = "#1e293b";
+      histCtx.font = "11px 'Inter'";
+      // y axis
+      histCtx.beginPath();
+      histCtx.moveTo(margin.left, margin.top);
+      histCtx.lineTo(margin.left, margin.top + chartHeight);
+      histCtx.lineTo(margin.left + chartWidth, margin.top + chartHeight);
+      histCtx.stroke();
+      // y ticks
+      for (let i = 0; i <= 4; i++) {
+        let yVal = maxFreq * (i / 4);
+        let y = margin.top + chartHeight - (i/4) * chartHeight;
+        histCtx.fillText(yVal.toFixed(1), margin.left - 28, y+3);
+        histCtx.beginPath();
+        histCtx.moveTo(margin.left-3, y);
+        histCtx.lineTo(margin.left, y);
+        histCtx.stroke();
+      }
+      // bars + x labels
+      for (let i = 0; i < freqs.length; i++) {
+        const barHeight = (freqs[i] / maxFreq) * chartHeight;
+        const x = margin.left + i * (chartWidth / freqs.length) + barSpacing/2;
+        const y = margin.top + chartHeight - barHeight;
+        histCtx.fillStyle = "#3b82f6";
+        histCtx.fillRect(x, y, barWidth, barHeight);
+        histCtx.fillStyle = "#1f2937";
+        histCtx.save();
+        histCtx.translate(x + barWidth/2, margin.top + chartHeight + 12);
+        histCtx.rotate(-0.35);
+        histCtx.fillText(labels[i].length > 14 ? labels[i].slice(0,12)+".." : labels[i], 0, 0);
+        histCtx.restore();
+      }
+      histCtx.fillStyle = "#334155";
+      histCtx.font = "bold 10px 'Inter'";
+      histCtx.fillText("Frequency →", margin.left - 20, margin.top-5);
+      histCtx.fillText("Data intervals", width/2 - 35, height - 8);
+      histCtx.restore();
+    }
+
+    function clearCanvas(ctx, w, h, bgColor) {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // draw boxplot: based on five-number summary
+    function drawBoxplot(data) {
+      if (!boxCtx) return;
+      if (!data || data.length === 0) {
+        clearCanvas(boxCtx, boxCanvas.width, boxCanvas.height, "#fefefe");
+        boxCtx.fillStyle = "#64748b";
+        boxCtx.font = "12px 'Inter'";
+        boxCtx.fillText("No data", boxCanvas.width/2-20, boxCanvas.height/2);
+        return;
+      }
+      const stats = quartiles(data);
+      const { min, q1, q2, q3, max } = stats;
+      const width = boxCanvas.width;
+      const height = boxCanvas.height;
+      clearCanvas(boxCtx, width, height, "#ffffff");
+      
+      const margin = { left: 50, right: 40, top: 35, bottom: 35 };
+      const plotWidth = width - margin.left - margin.right;
+      const yCenter = height / 2;
+      const boxHeight = 40;
+      const whiskerWidth = 8;
+      
+      // map numeric value to x coordinate
+      const dataMin = min;
+      const dataMax = max;
+      let span = dataMax - dataMin;
+      if (span === 0) span = 1;
+      const xScale = (val) => margin.left + ((val - dataMin) / span) * plotWidth;
+      
+      // draw axis line
+      boxCtx.beginPath();
+      boxCtx.moveTo(margin.left - 4, yCenter);
+      boxCtx.lineTo(margin.left + plotWidth + 8, yCenter);
+      boxCtx.strokeStyle = "#cbd5e1";
+      boxCtx.stroke();
+      
+      // whiskers (lines from min to q1, q3 to max)
+      boxCtx.beginPath();
+      boxCtx.moveTo(xScale(min), yCenter);
+      boxCtx.lineTo(xScale(q1), yCenter);
+      boxCtx.moveTo(xScale(q3), yCenter);
+      boxCtx.lineTo(xScale(max), yCenter);
+      boxCtx.strokeStyle = "#334155";
+      boxCtx.lineWidth = 2;
+      boxCtx.stroke();
+      // whisker caps
+      boxCtx.beginPath();
+      boxCtx.moveTo(xScale(min), yCenter - whiskerWidth/2);
+      boxCtx.lineTo(xScale(min), yCenter + whiskerWidth/2);
+      boxCtx.moveTo(xScale(max), yCenter - whiskerWidth/2);
+      boxCtx.lineTo(xScale(max), yCenter + whiskerWidth/2);
+      boxCtx.stroke();
+      
+      // draw box (q1 to q3)
+      const boxX = xScale(q1);
+      const boxW = xScale(q3) - xScale(q1);
+      boxCtx.fillStyle = "#b9d0f8";
+      boxCtx.fillRect(boxX, yCenter - boxHeight/2, boxW, boxHeight);
+      boxCtx.strokeStyle = "#1e40af";
+      boxCtx.lineWidth = 1.5;
+      boxCtx.strokeRect(boxX, yCenter - boxHeight/2, boxW, boxHeight);
+      
+      // median line
+      const medianX = xScale(q2);
+      boxCtx.beginPath();
+      boxCtx.moveTo(medianX, yCenter - boxHeight/2);
+      boxCtx.lineTo(medianX, yCenter + boxHeight/2);
+      boxCtx.strokeStyle = "#d97706";
+      boxCtx.lineWidth = 2.5;
+      boxCtx.stroke();
+      
+      // labels for min, q1, q2, q3, max (optional small dots)
+      boxCtx.fillStyle = "#0c4a6e";
+      boxCtx.font = "10px 'Inter'";
+      boxCtx.fillText(`min: ${min.toFixed(3)}`, xScale(min)-20, yCenter-12);
+      boxCtx.fillText(`Q1: ${q1.toFixed(3)}`, xScale(q1)-20, yCenter+boxHeight/2+12);
+      boxCtx.fillText(`median: ${q2.toFixed(3)}`, medianX-28, yCenter-15);
+      boxCtx.fillText(`Q3: ${q3.toFixed(3)}`, xScale(q3)-20, yCenter+boxHeight/2+12);
+      boxCtx.fillText(`max: ${max.toFixed(3)}`, xScale(max)+5, yCenter-12);
+      
+      // title small note
+      boxCtx.fillStyle = "#334155";
+      boxCtx.font = "italic 9px 'Inter'";
+    }
+
+    function drawAllCharts(data) {
+      setCanvasDimensions();
+      drawHistogram(data);
+      drawBoxplot(data);
+    }
+
+    // update all stats and visualizations
+    function updateApp() {
+      errorDiv.innerHTML = "";
+      const rawInput = textarea.value;
+      let numbers;
+      try {
+        numbers = parseData(rawInput);
+        if (numbers.length === 0) throw new Error("Dataset is empty.");
+      } catch (err) {
+        errorDiv.innerHTML = `<div class="error-msg">⚠️ ${err.message}</div>`;
+        // reset stats
+        meanSpan.innerText = "—"; medianSpan.innerText = "—"; modeSpan.innerText = "—";
+        stdSpan.innerText = "—"; minSpan.innerText = "—"; maxSpan.innerText = "—"; rangeSpan.innerText = "—";
+        clearCanvas(histCtx, histCanvas.width, histCanvas.height, "#f8fafc");
+        clearCanvas(boxCtx, boxCanvas.width, boxCanvas.height, "#fefefe");
+        if (histCtx) histCtx.fillText("Invalid data", 20, 40);
+        if (boxCtx) boxCtx.fillText("Check input", 20, 30);
+        window.currentData = null;
+        return;
+      }
+      
+      if (numbers.length === 0) return;
+      window.currentData = numbers;
+      
+      // compute
+      const mu = mean(numbers);
+      const med = median(numbers);
+      const modeVal = mode(numbers);
+      const std = stdDeviation(numbers);
+      const minVal = Math.min(...numbers);
+      const maxVal = Math.max(...numbers);
+      const rangeVal = maxVal - minVal;
+      
+      meanSpan.innerText = mu.toFixed(4);
+      medianSpan.innerText = med.toFixed(4);
+      modeSpan.innerText = modeVal;
+      stdSpan.innerText = std.toFixed(4);
+      minSpan.innerText = minVal.toFixed(4);
+      maxSpan.innerText = maxVal.toFixed(4);
+      rangeSpan.innerText = rangeVal.toFixed(4);
+      
+      drawAllCharts(numbers);
+    }
+
+    // initial load with example dataset
+    function init() {
+      setCanvasDimensions();
+      updateApp();
+      analyzeBtn.addEventListener('click', updateApp);
+      // optional: add debounced real-time? but button is fine
+      textarea.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && e.ctrlKey) {
+          e.preventDefault();
+          updateApp();
+        }
+      });
+    }
+    init();
+  })();
+</script>
+</body>
+</html>
